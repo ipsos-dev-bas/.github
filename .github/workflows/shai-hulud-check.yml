@@ -1,4 +1,4 @@
-name: Ipsos Shai-Hulud 2.1 Security Check
+name: Ipsos Shai-Hulud 2.1.1 Security Check
 
 on:
   push:
@@ -15,25 +15,18 @@ jobs:
     - name: Check for Hallmarks and Exit if Not Found
       id: hallmark-check
       run: |
-        # Node.js/JavaScript project indicators 
-        HALLMARK_FILES=("package.json" "package-lock.json" "yarn.lock" "tsconfig.json" "webpack.config.js" ".babelrc" "*.js" "*.jsx" "*.ts" "*.tsx") 
-        
-        FOUND_COUNT=0
-        for file in "${HALLMARK_FILES[@]}"; do
-          if [ -f "$file" ]; then
-            FOUND_COUNT=$((FOUND_COUNT+1))
-            break # Exit the loop as soon as we find any one file from the list
-          fi
-        done
-
-        if [ "$FOUND_COUNT" -eq 0 ]; then
-          echo "No specific hallmark files found. Exiting with success."
-          echo "run-detector=false" >> $GITHUB_OUTPUT
-        else
+        # Search recursively for Node.js/JavaScript indicators
+        if find . -maxdepth 4 -type f \( \
+          -name "*.js" -o -name "*.jsx" -o -name "*.ts" -o -name "*.tsx" -o \
+          -name "package.json" -o -name "package-lock.json" -o -name "yarn.lock" -o \
+          -name "tsconfig.json" -o -name "webpack.config.js" -o -name ".babelrc" \
+        \) -print -quit | grep -q .; then
           echo "Hallmark files found. Proceeding with security check."
           echo "run-detector=true" >> $GITHUB_OUTPUT
+        else
+          echo "No specific hallmark files found. Exiting with success."
+          echo "run-detector=false" >> $GITHUB_OUTPUT
         fi
-
     # --- Conditional Detector Step ---
     - name: Run Shai-Hulud 2.0 Detector
       if: ${{ steps.hallmark-check.outputs.run-detector == 'true' }}
