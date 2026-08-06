@@ -11,7 +11,8 @@ jobs:
   security-check:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
+    - name: Checkout (v7.0.0)
+      uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
     - name: Check for Hallmarks and Exit if Not Found
       id: hallmark-check
       run: |
@@ -28,8 +29,8 @@ jobs:
           echo "run-detector=false" >> $GITHUB_OUTPUT
         fi
     # --- Conditional Detector Step ---
-    - name: Run Shai-Hulud 2.0 Detector
+    - name: Run Shai-Hulud 2.0 Detector (v2.1.0)
       if: ${{ steps.hallmark-check.outputs.run-detector == 'true' }}
-      uses: gensecaihq/Shai-Hulud-2.0-Detector@v1
+      uses: gensecaihq/Shai-Hulud-2.0-Detector@e42b26d04fb7a7a9872e6b9f449f65f9b36aba98
       with:
         fail-on-critical: true
