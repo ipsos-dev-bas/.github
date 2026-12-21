@@ -31,6 +31,6 @@ jobs:
     # --- Conditional Detector Step ---
     - name: Run Shai-Hulud 2.0 Detector (v2.1.0)
       if: ${{ steps.hallmark-check.outputs.run-detector == 'true' }}
-      uses: gensecaihq/Shai-Hulud-2.0-Detector@e42b26d04fb7a7a9872e6b9f449f65f9b36aba98
+      uses: alokemajumder/Shai-Hulud-2.0-Detector@e42b26d04fb7a7a9872e6b9f449f65f9b36aba98
       with:
         fail-on-critical: true
